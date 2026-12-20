@@ -1,3 +1,11 @@
+// ===== [BUGFIX-P3] Changes made by Person 3 (please review) =====
+// Bug: std::lower_bound lambdas compared a.first < b.first, but the 5-slot array
+//      is padded with trailing -1 keys, so it was not sorted for lower_bound.
+// Fix: lambdas now treat key == -1 (empty slot) as INT_MAX.
+// Touched: insertSorted(), removeKey(), searchKey(), + #include <climits>
+// Test: tests/test_node_fix.cpp
+// ================================================================
+
 #ifndef NODE_H
 #define NODE_H
 
@@ -5,6 +13,7 @@
 #include <algorithm>
 #include <iostream>
 #include <utility>
+#include <climits>  // [BUGFIX-P3] needed for INT_MAX sentinel in lower_bound lambdas
 
 class Node {
 private:
@@ -125,8 +134,11 @@ public:
         // 1. Find insertion position using lower_bound
         auto it = std::lower_bound(data.begin(), data.end(), 
             std::make_pair(key, value),
+            // [BUGFIX-P3] empty slots (-1) must sort AFTER all real keys
             [](const std::pair<int, int>& a, const std::pair<int, int>& b) {
-                return a.first < b.first;  // Compare by key only
+                int ka = (a.first == -1) ? INT_MAX : a.first;
+                int kb = (b.first == -1) ? INT_MAX : b.first;
+                return ka < kb;
             });
         
         // 2. If we found the exact key, just update the value
@@ -150,8 +162,11 @@ public:
         // 1. Find the key using lower_bound
         auto it = std::lower_bound(data.begin(), data.end(), 
             std::make_pair(key, 0),
+            // [BUGFIX-P3] empty slots (-1) must sort AFTER all real keys
             [](const std::pair<int, int>& a, const std::pair<int, int>& b) {
-                return a.first < b.first;
+                int ka = (a.first == -1) ? INT_MAX : a.first;
+                int kb = (b.first == -1) ? INT_MAX : b.first;
+                return ka < kb;
             });
         
         // 2. If key is found, erase it
@@ -171,8 +186,11 @@ public:
     int searchKey(int key) const {
         auto it = std::lower_bound(data.begin(), data.end(), 
             std::make_pair(key, 0),
+            // [BUGFIX-P3] empty slots (-1) must sort AFTER all real keys
             [](const std::pair<int, int>& a, const std::pair<int, int>& b) {
-                return a.first < b.first;
+                int ka = (a.first == -1) ? INT_MAX : a.first;
+                int kb = (b.first == -1) ? INT_MAX : b.first;
+                return ka < kb;
             });
         
         if (it != data.end() && it->first == key) {

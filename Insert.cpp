@@ -220,6 +220,23 @@ void BTree::splitNonLeafNode(int nodeIndex, const Entries& entries,
     const size_t middle = entries.size() / 2;
     Entries left(entries.begin(), entries.begin() + static_cast<long>(middle));
     Entries right(entries.begin() + static_cast<long>(middle), entries.end());
+
+    if (nodeIndex == ROOT_INDEX) {
+        const int leftIndex = allocateNode(fileManager);
+        const int rightIndex = allocateNode(fileManager);
+        if (leftIndex < 0 || rightIndex < 0)
+            throw std::runtime_error("Not enough free nodes for root internal split");
+
+        Node leftNode, rightNode, rootNode;
+        writeEntries(leftNode, left, true);
+        writeEntries(rightNode, right, true);
+        fileManager.writeNode(leftIndex, leftNode);
+        fileManager.writeNode(rightIndex, rightNode);
+        writeEntries(rootNode, {{maxKey(left), leftIndex}, {maxKey(right), rightIndex}}, true);
+        fileManager.writeNode(ROOT_INDEX, rootNode);
+        return;
+    }
+
     const int rightIndex = allocateNode(fileManager);
     if (rightIndex < 0) throw std::runtime_error("No free node for internal split");
 

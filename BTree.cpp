@@ -1,9 +1,15 @@
 #include "BTree.h"
 #include <exception>
+#include <iomanip>
+#include <iostream>
+#include <vector>
 
-// TEMP: may be defined by another teammate; remove duplicate on merge
 BTree::BTree(std::string filename)
     : fileManager(filename), rootNodeIndex(1) {}
+
+void BTree::createIndexFile(int numberOfRecords) {
+    fileManager.createFile(numberOfRecords);
+}
 
 // Contract:
 // Scans valid entries of a NON-LEAF node from left to right (slots 0..4),
@@ -86,8 +92,59 @@ int BTree::searchRecord(int recordID) {
     }
 }
 
-// Required free-function wrapper for searching a record by ID.
+// Displays every node in the binary index file (header, active nodes, and free list nodes)
+// as its 11 stored integers: [Flag | K0 V0 | K1 V1 | K2 V2 | K3 V3 | K4 V4].
+void BTree::displayIndexContent() {
+    int totalNodes = fileManager.getTotalNodes();
+    if (totalNodes <= 0) {
+        std::cout << "Index file is empty or cannot be opened.\n";
+        return;
+    }
+
+    std::cout << "=====================================================================================\n";
+    std::cout << std::left << std::setw(6) << "Node"
+              << "| " << std::setw(6) << "Flag"
+              << "| " << std::setw(12) << "(K0, V0)"
+              << "| " << std::setw(12) << "(K1, V1)"
+              << "| " << std::setw(12) << "(K2, V2)"
+              << "| " << std::setw(12) << "(K3, V3)"
+              << "| " << std::setw(12) << "(K4, V4)" << "\n";
+    std::cout << "-------------------------------------------------------------------------------------\n";
+
+    try {
+        for (int i = 0; i < totalNodes; ++i) {
+            std::vector<int> raw = fileManager.readRawNode(i);
+            std::cout << std::right << std::setw(4) << i << "  "
+                      << "| " << std::setw(4) << raw[0] << "  ";
+            for (int slot = 0; slot < 5; ++slot) {
+                std::string pairStr = "(" + std::to_string(raw[1 + 2 * slot]) +
+                                      ", " + std::to_string(raw[2 + 2 * slot]) + ")";
+                std::cout << "| " << std::left << std::setw(12) << pairStr;
+            }
+            std::cout << "\n";
+        }
+    } catch (const std::exception& ex) {
+        std::cout << "Error reading index file: " << ex.what() << "\n";
+    }
+    std::cout << "=====================================================================================\n";
+}
+
+// Required free-function wrappers (exact Assignment 2 headers)
+void CreateIndexFileFile(std::string filename, int numberOfRecords) {
+    BTree tree(filename);
+    tree.createIndexFile(numberOfRecords);
+}
+
+void CreateIndexFile(std::string filename, int numberOfRecords) {
+    CreateIndexFileFile(filename, numberOfRecords);
+}
+
 int SearchARecord(std::string filename, int RecordID) {
     BTree tree(filename);
     return tree.searchRecord(RecordID);
+}
+
+void DisplayIndexFileContent(std::string filename) {
+    BTree tree(filename);
+    tree.displayIndexContent();
 }

@@ -94,6 +94,10 @@ void FileManager::writeNode(int nodeIndex, const Node& node) {
     writeInts(nodeIndex, toInts(node));
 }
 
+std::vector<int> FileManager::readRawNode(int nodeIndex) {
+    return readInts(nodeIndex);
+}
+
 int FileManager::getFirstFreeNode() {
     return readInts(0)[1];
 }

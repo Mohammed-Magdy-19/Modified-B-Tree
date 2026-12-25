@@ -28,6 +28,7 @@ public:
     // Node operations
     void readNode(int nodeIndex, Node& node);
     void writeNode(int nodeIndex, const Node& node);
+    std::vector<int> readRawNode(int nodeIndex);
 
     // Free list operations
     int getFirstFreeNode();

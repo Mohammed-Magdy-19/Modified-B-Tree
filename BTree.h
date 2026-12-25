@@ -40,4 +40,10 @@ public:
     void displayIndexContent();
 };
 
+void CreateIndexFileFile(std::string filename, int numberOfRecords);
+void CreateIndexFile(std::string filename, int numberOfRecords);
+int InsertNewRecordAtIndex(std::string filename, int Key, int ByteOffset);
+int SearchARecord(std::string filename, int RecordID);
+void DisplayIndexFileContent(std::string filename);
+
 #endif

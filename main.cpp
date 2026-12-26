@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -23,6 +24,8 @@ void check(bool condition, const std::string& label) {
 }
 
 void runAutomatedTests() {
+    g_passed = 0;
+    g_failed = 0;
     const std::string indexFile = "btree_index.bin";
     const int totalNodes = 10;
 
@@ -112,11 +115,11 @@ void runAutomatedTests() {
 }
 
 void runInteractiveMenu() {
-    std::string filename = "interactive_index.bin";
+    std::string filename = "index.bin";
     int choice = -1;
 
     while (choice != 0) {
-        std::cout << "\n--- Modified B-Tree Menu (" << filename << ") ---\n"
+        std::cout << "\n--- Modified B-Tree Menu (current file: " << filename << ") ---\n"
                   << "1. Create Index File\n"
                   << "2. Insert Record (Key, ByteOffset)\n"
                   << "3. Search Record (Key)\n"
@@ -124,32 +127,55 @@ void runInteractiveMenu() {
                   << "5. Run Automated Workflow Tests\n"
                   << "0. Exit\n"
                   << "Choice: ";
+
         if (!(std::cin >> choice)) {
-            break;
+            if (std::cin.eof()) {
+                break;
+            }
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid input. Please enter a number (0-5).\n";
+            choice = -1;
+            continue;
         }
 
         if (choice == 1) {
             int n = 10;
-            std::cout << "Enter filename (default " << filename << "): ";
+            std::cout << "Enter filename (e.g., index.bin): ";
             std::cin >> filename;
             std::cout << "Enter number of nodes (e.g., 10): ";
-            std::cin >> n;
+            if (!(std::cin >> n) || n <= 1) {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Invalid node count (must be > 1).\n";
+                continue;
+            }
             CreateIndexFileFile(filename, n);
             std::cout << "Created index file '" << filename << "' with " << n << " nodes.\n";
         } else if (choice == 2) {
             int key = 0, offset = 0;
             std::cout << "Enter Key and ByteOffset: ";
-            std::cin >> key >> offset;
+            if (!(std::cin >> key >> offset)) {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Invalid input. Expected two integers.\n";
+                continue;
+            }
             int nodeIdx = InsertNewRecordAtIndex(filename, key, offset);
             if (nodeIdx > 0) {
                 std::cout << "Inserted key " << key << " at node " << nodeIdx << ".\n";
             } else {
-                std::cout << "Insertion failed (duplicate, invalid input, or full index).\n";
+                std::cout << "Insertion failed (-1): duplicate key, invalid input, missing file, or full index.\n";
             }
         } else if (choice == 3) {
             int key = 0;
             std::cout << "Enter Key to search: ";
-            std::cin >> key;
+            if (!(std::cin >> key)) {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Invalid input. Expected an integer key.\n";
+                continue;
+            }
             int offset = SearchARecord(filename, key);
             if (offset != -1) {
                 std::cout << "Found key " << key << " -> ByteOffset = " << offset << ".\n";
@@ -160,18 +186,15 @@ void runInteractiveMenu() {
             DisplayIndexFileContent(filename);
         } else if (choice == 5) {
             runAutomatedTests();
+        } else if (choice != 0) {
+            std::cout << "Unknown choice. Please select 0-5.\n";
         }
     }
 }
 
 } // namespace
 
-int main(int argc, char* argv[]) {
-    if (argc > 1 && std::string(argv[1]) == "--interactive") {
-        runInteractiveMenu();
-        return 0;
-    }
-
-    runAutomatedTests();
-    return g_failed == 0 ? 0 : 1;
+int main() {
+    runInteractiveMenu();
+    return 0;
 }

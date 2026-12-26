@@ -38,38 +38,15 @@ void DisplayIndexFileContent(std::string filename);
 
 ## Build & Run
 
-### Using `Makefile`
-
-```bash
-# Build the main executable
-make            # or: mingw32-make on Windows MinGW
-
-# Run the automated end-to-end workflow test suite
-make run        # or: ./btree
-
-# Run in interactive menu mode
-./btree --interactive
-
-# Compile and run all unit & integration tests
-make test
-
-# Clean build artifacts and temporary .bin files
-make clean
+```cmd
+cd Modified-B-Tree
+mingw32-make run
 ```
 
-### Compiling Directly with `g++`
+To run all unit tests:
 
-```bash
-g++ -std=c++14 -Wall -Wextra main.cpp FileManager.cpp BTree.cpp Insert.cpp -o btree
-./btree
-```
-
-### Using CMake / CLion
-
-Open the project folder in CLion or run:
-
-```bash
-cmake -B build && cmake --build build
+```cmd
+mingw32-make test
 ```
 
 ## Example `DisplayIndexFileContent()` Output

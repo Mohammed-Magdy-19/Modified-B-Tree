@@ -7,25 +7,28 @@
 #include <vector>
 #include <utility>
 
+// Shared key/value entry types. Defined at namespace scope so the declarations
+// here and the definitions in Insert.cpp resolve to the exact same type.
+using Entry = std::pair<int, int>;
+using Entries = std::vector<Entry>;
+
 class BTree {
 private:
     FileManager fileManager;
     int rootNodeIndex;
 
-    // Existing search/insert helpers used by the team's current BTree.cpp.
+    // Search/insert helpers.
     int findChildPosition(const Node& node, int key);
-    void insertIntoLeaf(Node& node, int key, int value);
-    void insertSeparator(Node& node, int key, int childIndex);
 
     // Person 5: overflow handling for leaf and internal nodes.
     bool redistribute(int nodeIndex,
                       std::vector<std::pair<int, int>>& entries,
                       bool nonLeaf, int parentIndex);
     void splitLeafNode(int nodeIndex,
-                       const std::vector<std::pair<int, int>>& entries,
+                       const Entries& entries,
                        const std::vector<int>& path);
     void splitNonLeafNode(int nodeIndex,
-                          const std::vector<std::pair<int, int>>& entries,
+                          const Entries& entries,
                           const std::vector<int>& parentPath);
     void propagateSplit(int leftIndex, int rightIndex,
                         int leftMaximum, int rightMaximum,

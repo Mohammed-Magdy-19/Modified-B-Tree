@@ -21,7 +21,7 @@ A disk-based **Modified B-Tree** index implementation (order `m = 5`) built in C
 | **Mohammed Magdy** | Node Structure & Basic Operations | `Node.h` |
 | **Mazen Mahmoud** | File Manager (Binary I/O & Free List) | `FileManager.h`, `FileManager.cpp` |
 | **Mahmoud Khaled** | Search Function (`SearchARecord`) | `BTree.h`, `BTree.cpp`, `tests/test_search.cpp`, `tests/test_node_fix.cpp` |
-| **Adhem Mohammed** | Basic Insert Function (`InsertNewRecordAtIndex`) | `Insert.h`, `Insert.cpp`, `tests/test_insert.cpp` |
+| **Adham Mohammed** | Basic Insert Function (`InsertNewRecordAtIndex`) | `Insert.h`, `Insert.cpp`, `tests/test_insert.cpp` |
 | **Mamdouh Hafez** | Split & Redistribution (`redistribute`, `splitLeafNode`, `splitNonLeafNode`) | `BTree.h`, `Insert.cpp`, `tests/test_person5.cpp` |
 | **Mohammed Abdelmaqsoud** | Display, Main, Integration, Build & Docs | `BTree.h`, `BTree.cpp`, `main.cpp`, `Makefile`, `CMakeLists.txt`, `README.md` |
 

@@ -65,9 +65,11 @@ int main() {
             CHECK(root.getKey(3) == 14 && root.getValue(3) == 72);
             CHECK(root.getKey(4) == 24 && root.getValue(4) == 60);
 
-            CHECK(InsertNewRecordAtIndex(file, 30, 96) == -1);
+            // 6th insert overflows the full root leaf, so it splits: root becomes a
+            // non-leaf with separators (10, node2) and (30, node3); key 30 lands in node 3.
+            CHECK(InsertNewRecordAtIndex(file, 30, 96) == 3);
             manager.readNode(1, root);
-            CHECK(root.getValidCount() == 5);
+            CHECK(root.getValidCount() == 2);
         }
 
         std::remove(file.c_str());
